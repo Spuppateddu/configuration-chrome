@@ -41,7 +41,7 @@ what applies the smaller UI.
 | Dark Gruvbox colour (`#282828`) | policy |
 | No password manager, no autofill, no metrics, no prefetch | policy |
 | Chrome never asks to be the default browser | policy |
-| Vimium, Bitwarden, Wappalyzer — installed and pinned | policy |
+| Vimium, Bitwarden, Wappalyzer (+ Keepa, opt-in) — installed and pinned | policy |
 | Vimium's hint/vomnibar colours, same as Firefox | `vimium-settings.json` |
 
 Chrome shows "Managed by your organization" in its menu. That is the policy file
