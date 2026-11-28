@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Apply this repo to Google Chrome: extension policy, launcher, profile settings, Vimium.
-# Usage: ./install.sh [--extensions=vimium,bitwarden|all|none] [--dry-run]   Idempotent. Does NOT install Chrome itself.
+# Apply this repo to Google Chrome: extension policy, launcher, profile settings, Vimium C.
+# Usage: ./install.sh [--extensions=vimium-c,bitwarden|all|none] [--dry-run]   Idempotent. Does NOT install Chrome itself.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -91,7 +91,9 @@ build_policy() {
             update_url: "https://clients2.google.com/service/update2/crx",
             toolbar_pin: "force_pinned" }' <<< "$ext")"
     done
-    # The new tab is Vimium's blank page: a real web page, so Vimium keys work on it.
+    # The original Vimium is removed and blocked: with Vimium C both would grab every key.
+    ext="$(jq '.["dbepggeogbaibhgnhhndojpepiihcmeb"] = { installation_mode: "removed" }' <<< "$ext")"
+    # The new tab is a blank real web page, so Vimium C keys work on it.
     jq -n --argjson ext "$ext" '{
         ExtensionSettings: $ext,
         NewTabPageLocation: "https://vimium.github.io/new-tab/",
@@ -183,6 +185,10 @@ done < "$REPO/extensions.conf"
 # The choice is this machine's, so it lives in ~/.cache, not in the repo. launch.sh reads it too.
 STATE_FILE="$HOME/.cache/chrome-config/extensions"
 SELECTED=(); selection_source=""
+# A choice saved before Vimium C replaced Vimium names it "vimium": rename it once.
+if [[ -f "$STATE_FILE" && "$DRY_RUN" != true ]] && grep -Fxq vimium "$STATE_FILE"; then
+    sed -i 's/^vimium$/vimium-c/' "$STATE_FILE"
+fi
 
 select_by_slug() {
     local i
@@ -261,12 +267,12 @@ else
     warn "No $SYS_DESKTOP — start Chrome with $(tilde "$REPO")/launch.sh yourself."
 fi
 
-# ── 3. classic-level: the LevelDB library that writes Vimium's settings ──────
+# ── 3. classic-level: the LevelDB library that writes Vimium C's settings ──────
 NODE_DIR="$HOME/.cache/chrome-config"
 if [[ -d "$NODE_DIR/node_modules/classic-level" ]]; then
     skip "classic-level already installed in $(tilde "$NODE_DIR")."
 elif ! has_cmd npm; then
-    warn "npm not found — Vimium's settings can't be written. Install node, then re-run."
+    warn "npm not found — Vimium C's settings can't be written. Install node, then re-run."
 elif [[ "$DRY_RUN" == true ]]; then
     would install "classic-level → $(tilde "$NODE_DIR")"
 else
@@ -275,16 +281,16 @@ else
     (cd "$NODE_DIR" && { [[ -f package.json ]] || npm init -y >/dev/null; } \
         && npm install --silent --no-audit --no-fund classic-level >/dev/null) \
         && ok "classic-level installed." \
-        || warn "npm install failed — Vimium's settings not written."
+        || warn "npm install failed — Vimium C's settings not written."
 fi
 
-# ── 4. Profile settings: zoom, full URL, no crash bubble, Vimium ─────────────
+# ── 4. Profile settings: zoom, full URL, no crash bubble, Vimium C────────────
 if [[ "$DRY_RUN" == true ]]; then
-    would apply "profile settings + Vimium settings (via launch.sh --apply-only)"
+    would apply "profile settings + Vimium C settings (via launch.sh --apply-only)"
 elif out="$("$REPO/launch.sh" --apply-only 2>&1)"; then
     ok "Profile: ${out//$'\n'/, }"
 elif [[ $? -eq 3 ]]; then
-    warn "Chrome is running — profile settings and Vimium's settings wait."
+    warn "Chrome is running — profile settings and Vimium C's settings wait."
     warn "They are written the next time you start Chrome from the menu (launch.sh)."
 else
     warn "Profile settings only partly applied: ${out//$'\n'/, }"
