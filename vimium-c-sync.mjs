@@ -1,5 +1,6 @@
-// Writes vimium-settings.json into Chrome's storage for Vimium (a LevelDB).
-// Usage: node vimium-sync.mjs <leveldb dir> <settings.json>  → prints unchanged|written
+// Writes vimium-c-settings.json into Chrome's sync storage for Vimium C (a LevelDB).
+// Vimium C reads it on its first install; later changes go in its own options.
+// Usage: node vimium-c-sync.mjs <leveldb dir> <settings.json>  → prints unchanged|written
 import { readFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 

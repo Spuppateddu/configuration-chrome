@@ -6,7 +6,7 @@ set -uo pipefail
 REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 DATA="$HOME/.config/google-chrome"
 PROFILE="$DATA/Default"
-VIMIUM_ID="dbepggeogbaibhgnhhndojpepiihcmeb"
+VIMIUMC_ID="hfjbmagddngcpeloejdejnfgbamkjaeg"
 # classic-level (a LevelDB binding) is installed here by install.sh.
 export BLE_CHROME_NODE_MODULES="$HOME/.cache/chrome-config/node_modules"
 
@@ -48,14 +48,14 @@ apply_prefs() {
     fi
 }
 
-apply_vimium() {
-    # install.sh records the extensions you chose; no Vimium there means nothing to write.
+apply_vimium_c() {
+    # install.sh records the extensions you chose; no Vimium C there means nothing to write.
     local chosen="$HOME/.cache/chrome-config/extensions"
-    if [[ -f "$chosen" ]] && ! grep -Fxq vimium "$chosen"; then echo "vimium not chosen"; return 0; fi
+    if [[ -f "$chosen" ]] && ! grep -Fxq vimium-c "$chosen"; then echo "vimium-c not chosen"; return 0; fi
     [[ -d "$BLE_CHROME_NODE_MODULES/classic-level" ]] && command -v node >/dev/null \
-        || { echo "classic-level not installed — run install.sh; Vimium settings skipped" >&2; return 1; }
-    printf 'vimium settings %s\n' "$(node "$REPO/vimium-sync.mjs" \
-        "$PROFILE/Sync Extension Settings/$VIMIUM_ID" "$REPO/vimium-settings.json")"
+        || { echo "classic-level not installed — run install.sh; Vimium C settings skipped" >&2; return 1; }
+    printf 'vimium-c settings %s\n' "$(node "$REPO/vimium-c-sync.mjs" \
+        "$PROFILE/Sync Extension Settings/$VIMIUMC_ID" "$REPO/vimium-c-settings.json")"
 }
 
 apply_only=false
@@ -67,7 +67,7 @@ if chrome_running; then
 else
     status=0
     apply_prefs || status=1
-    apply_vimium || status=1
+    apply_vimium_c || status=1
     [[ "$apply_only" == true ]] && exit "$status"
 fi
 
