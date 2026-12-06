@@ -92,11 +92,17 @@ build_policy() {
             toolbar_pin: "force_pinned" }' <<< "$ext")"
     done
     # The new tab is Vimium's blank page: a real web page, so Vimium keys work on it.
+    # DefaultSearchProvider*: the address bar searches DuckDuckGo, not Google.
     jq -n --argjson ext "$ext" '{
         ExtensionSettings: $ext,
         NewTabPageLocation: "https://vimium.github.io/new-tab/",
         HomepageIsNewTabPage: true,
         BrowserThemeColor: "#282828",
+        DefaultSearchProviderEnabled: true,
+        DefaultSearchProviderName: "DuckDuckGo",
+        DefaultSearchProviderKeyword: "duckduckgo.com",
+        DefaultSearchProviderSearchURL: "https://duckduckgo.com/?q={searchTerms}",
+        DefaultSearchProviderSuggestURL: "https://duckduckgo.com/ac/?q={searchTerms}&type=list",
         PasswordManagerEnabled: false,
         AutofillAddressEnabled: false,
         AutofillCreditCardEnabled: false,
