@@ -41,6 +41,7 @@ what applies the smaller UI.
 | Dark Gruvbox colour (`#282828`) | policy |
 | No password manager, no autofill, no metrics, no prefetch | policy |
 | Chrome never asks to be the default browser | policy |
+| DuckDuckGo is the default search engine (locked: Settings can't change it) | policy |
 | Vimium C, Bitwarden, Wappalyzer (+ Keepa, opt-in) — installed and pinned | policy |
 | Vimium C's hint/HUD colours, same as Firefox | `vimium-c-settings.json` |
 
