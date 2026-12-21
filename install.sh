@@ -91,14 +91,18 @@ build_policy() {
             update_url: "https://clients2.google.com/service/update2/crx",
             toolbar_pin: "force_pinned" }' <<< "$ext")"
     done
-    # The original Vimium is removed and blocked: with Vimium C both would grab every key.
-    ext="$(jq '.["dbepggeogbaibhgnhhndojpepiihcmeb"] = { installation_mode: "removed" }' <<< "$ext")"
-    # The new tab is a blank real web page, so Vimium C keys work on it.
+    # The new tab is about:blank, not chrome://newtab, so Vimium C's keys work on it.
+    # DefaultSearchProvider*: the address bar searches DuckDuckGo, not Google.
     jq -n --argjson ext "$ext" '{
         ExtensionSettings: $ext,
-        NewTabPageLocation: "https://vimium.github.io/new-tab/",
+        NewTabPageLocation: "about:blank",
         HomepageIsNewTabPage: true,
         BrowserThemeColor: "#282828",
+        DefaultSearchProviderEnabled: true,
+        DefaultSearchProviderName: "DuckDuckGo",
+        DefaultSearchProviderKeyword: "duckduckgo.com",
+        DefaultSearchProviderSearchURL: "https://duckduckgo.com/?q={searchTerms}",
+        DefaultSearchProviderSuggestURL: "https://duckduckgo.com/ac/?q={searchTerms}&type=list",
         PasswordManagerEnabled: false,
         AutofillAddressEnabled: false,
         AutofillCreditCardEnabled: false,
@@ -185,10 +189,6 @@ done < "$REPO/extensions.conf"
 # The choice is this machine's, so it lives in ~/.cache, not in the repo. launch.sh reads it too.
 STATE_FILE="$HOME/.cache/chrome-config/extensions"
 SELECTED=(); selection_source=""
-# A choice saved before Vimium C replaced Vimium names it "vimium": rename it once.
-if [[ -f "$STATE_FILE" && "$DRY_RUN" != true ]] && grep -Fxq vimium "$STATE_FILE"; then
-    sed -i 's/^vimium$/vimium-c/' "$STATE_FILE"
-fi
 
 select_by_slug() {
     local i
@@ -267,7 +267,7 @@ else
     warn "No $SYS_DESKTOP — start Chrome with $(tilde "$REPO")/launch.sh yourself."
 fi
 
-# ── 3. classic-level: the LevelDB library that writes Vimium C's settings ──────
+# ── 3. classic-level: the LevelDB library that writes Vimium C's settings ────
 NODE_DIR="$HOME/.cache/chrome-config"
 if [[ -d "$NODE_DIR/node_modules/classic-level" ]]; then
     skip "classic-level already installed in $(tilde "$NODE_DIR")."
@@ -284,7 +284,7 @@ else
         || warn "npm install failed — Vimium C's settings not written."
 fi
 
-# ── 4. Profile settings: zoom, full URL, no crash bubble, Vimium C────────────
+# ── 4. Profile settings: zoom, full URL, no crash bubble, Vimium C ───────────
 if [[ "$DRY_RUN" == true ]]; then
     would apply "profile settings + Vimium C settings (via launch.sh --apply-only)"
 elif out="$("$REPO/launch.sh" --apply-only 2>&1)"; then

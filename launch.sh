@@ -48,14 +48,15 @@ apply_prefs() {
     fi
 }
 
-apply_vimium() {
+apply_vimium_c() {
     # install.sh records the extensions you chose; no Vimium C there means nothing to write.
     local chosen="$HOME/.cache/chrome-config/extensions"
     if [[ -f "$chosen" ]] && ! grep -Fxq vimium-c "$chosen"; then echo "vimium-c not chosen"; return 0; fi
     [[ -d "$BLE_CHROME_NODE_MODULES/classic-level" ]] && command -v node >/dev/null \
         || { echo "classic-level not installed — run install.sh; Vimium C settings skipped" >&2; return 1; }
     printf 'vimium-c settings %s\n' "$(node "$REPO/vimium-c-sync.mjs" \
-        "$PROFILE/Sync Extension Settings/$VIMIUMC_ID" "$REPO/vimium-c-settings.json")"
+        "$PROFILE/Sync Extension Settings/$VIMIUMC_ID" "$REPO/vimium-c-settings.json" \
+        "$REPO/vimium-c-colors.local.css" "$PROFILE/Local Extension Settings/$VIMIUMC_ID" | paste -sd, -)"
 }
 
 apply_only=false
@@ -67,7 +68,7 @@ if chrome_running; then
 else
     status=0
     apply_prefs || status=1
-    apply_vimium || status=1
+    apply_vimium_c || status=1
     [[ "$apply_only" == true ]] && exit "$status"
 fi
 
